@@ -1,0 +1,126 @@
+Kịch bản 1: Chặn quyền DRIVER
+Mục đích
+
+Kiểm tra DRIVER không được phép thực hiện chức năng gán đơn hàng.
+
+Request
+
+Method:
+
+POST
+
+URL:
+
+/api/v1/orders/assign
+
+Header:
+
+X-Role-Identity: DRIVER
+Thực hiện bằng cURL
+curl -X POST "http://127.0.0.1:8000/api/v1/orders/assign" ^
+  -H "X-Role-Identity: DRIVER"
+Kết quả mong đợi
+
+HTTP Status:
+
+403 Forbidden
+
+Response:
+
+{
+    "status": "Rejected",
+    "reason": "Unauthorized action for this role"
+}
+Kết luận
+
+PASS nếu hệ thống trả về 403 Forbidden.
+
+FAIL nếu DRIVER nhận được 200 OK và thực hiện được chức năng gán đơn.
+
+Kịch bản 2: Duyệt quyền DISPATCHER
+Mục đích
+
+Kiểm tra DISPATCHER được phép thực hiện chức năng gán đơn hàng.
+
+Request
+
+Method:
+
+POST
+
+URL:
+
+/api/v1/orders/assign
+
+Header:
+
+X-Role-Identity: DISPATCHER
+Thực hiện bằng cURL
+curl -X POST "http://127.0.0.1:8000/api/v1/orders/assign" ^
+  -H "X-Role-Identity: DISPATCHER"
+Kết quả mong đợi
+
+HTTP Status:
+
+200 OK
+
+Response:
+
+{
+    "status": "Success",
+    "message": "Order assigned successfully"
+}
+Kết luận
+
+PASS nếu hệ thống trả về 200 OK.
+
+FAIL nếu DISPATCHER bị trả về 403 Forbidden.
+
+Kịch bản 3: Kiểm tra CORS với domain không hợp lệ
+Mục đích
+
+Kiểm tra hệ thống có từ chối các request đến từ domain không nằm trong CORS Whitelist hay không.
+
+Domain giả lập:
+
+https://evil-competitor.com
+
+Domain này không nằm trong danh sách:
+
+https://driver.flashmove.io
+https://hub.flashmove.io
+Request
+
+Method:
+
+GET
+
+URL:
+
+/api/v1/orders/track
+
+Header:
+
+Origin: https://evil-competitor.com
+Thực hiện bằng cURL
+curl -i -X GET "http://127.0.0.1:8000/api/v1/orders/track" ^
+  -H "Origin: https://evil-competitor.com" ^
+  -H "X-Role-Identity: CUSTOMER_SUPPORT"
+Kết quả mong đợi
+
+Response không được chứa header:
+
+Access-Control-Allow-Origin: https://evil-competitor.com
+Kết luận
+
+PASS nếu response không có header:
+
+Access-Control-Allow-Origin
+
+dành cho domain:
+
+https://evil-competitor.com
+
+FAIL nếu hệ thống trả về:
+
+Access-Control-Allow-Origin: https://evil-competitor.com
